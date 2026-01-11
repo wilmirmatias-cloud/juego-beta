@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego: Atrapa la Estrella</title>
+<style>
+body{margin:0;display:flex;justify-content:center;align-items:center;height:100vh;background:#111;color:white;font-family:Arial}
+#game{position:relative;width:400px;height:600px;background:#222;border-radius:20px;overflow:hidden}
+#player{position:absolute;bottom:20px;left:180px;width:40px;height:40px;background:#00ffcc;border-radius:50%}
+.star{position:absolute;width:25px;height:25px;background:yellow;border-radius:50%}
+#score{position:absolute;top:10px;left:10px}
+</style>
+</head>
+<body>
+<div id="game">
+<div id="score">Puntos: 0</div>
+<div id="player"></div>
+</div>
+<script>
+const game=document.getElementById('game');
+const player=document.getElementById('player');
+const scoreText=document.getElementById('score');
+let score=0;
+let level=1;
+let speed=5;
+const catchSound=new Audio('https://assets.mixkit.co/sfx/preview/mixkit-arcade-bonus-229.wav');
+const levelSound=new Audio('https://assets.mixkit.co/sfx/preview/mixkit-video-game-win-2016.wav');
+let playerX=180;
+
+function createStar(){
+ const star=document.createElement('div');
+ star.className='star';
+ star.style.left=Math.random()*375+'px';
+ star.style.top='-30px';
+ game.appendChild(star);
+ let fall=setInterval(()=>{
+  let top=parseInt(star.style.top);
+  if(top>600){star.remove();clearInterval(fall);}else{
+   star.style.top=top+speed+'px';
+   const starRect=star.getBoundingClientRect();
+   const playerRect=player.getBoundingClientRect();
+   if(starRect.bottom>playerRect.top && starRect.left<playerRect.right && starRect.right>playerRect.left){
+    score++;
+    scoreText.textContent='Nivel '+level+' | Puntos: '+score;
+if(score%10===0){level++;speed+=2;levelSound.play();}catchSound.play();
+    star.remove();clearInterval(fall);
+   }
+  }
+ },20);
+}
+setInterval(createStar,1000);
+
+function createAsteroid(){
+ const ast=document.createElement('div');
+ ast.className='star';
+ ast.style.background='red';
+ ast.style.width='35px';ast.style.height='35px';
+ ast.style.left=Math.random()*365+'px';
+ ast.style.top='-40px';
+ game.appendChild(ast);
+ let fall=setInterval(()=>{
+  let top=parseInt(ast.style.top);
+  if(top>600){ast.remove();clearInterval(fall);}else{
+   ast.style.top=top+speed+'px';
+   const aR=ast.getBoundingClientRect();
+   const pR=player.getBoundingClientRect();
+   if(aR.bottom>pR.top && aR.left<pR.right && aR.right>pR.left){
+    alert('💥 GAME OVER! Puntos: '+score);
+    location.reload();
+   }
+  }
+ },20);
+}
+setInterval(createAsteroid,2000);
+
+// Controles tactiles
+let touchX=0;
+game.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;});
+game.addEventListener('touchmove',e=>{
+ const dx=e.touches[0].clientX-touchX;
+ playerX+=dx/5;
+ if(playerX<0)playerX=0;
+ if(playerX>360)playerX=360;
+ player.style.left=playerX+'px';
+ touchX=e.touches[0].clientX;
+});
+
+// Controles teclado
+ document.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft' && playerX>0)playerX-=20;
+ if(e.key==='ArrowRight' && playerX<360)playerX+=20;
+ player.style.left=playerX+'px';
+});
+</script>
+</body>
+</html>
